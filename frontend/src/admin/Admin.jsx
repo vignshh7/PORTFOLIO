@@ -1,8 +1,17 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import "./admin.css";
+
+const emptyCodingProfiles = () => ({
+  leetcode: { handle: "", url: "" },
+  codechef: { handle: "", url: "" },
+  codeforces: { handle: "", url: "" },
+  github: { handle: "", url: "" },
+});
 
 const emptyPortfolio = () => ({
   site: { logoText: "", title: "" },
   navLinks: [],
+  codingProfiles: emptyCodingProfiles(),
   hero: {
     name: "",
     subtitle: "",
@@ -12,7 +21,7 @@ const emptyPortfolio = () => ({
   },
   about: { title: "", text: [] },
   education: { title: "", items: [] },
-  skills: { title: "", categories: [] },
+  skills: { title: "", subtitle: "", techStack: [], categories: [] },
   projects: { title: "", subtitle: "", items: [] },
   experience: { title: "", subtitle: "", items: [] },
   achievements: { title: "", subtitle: "", items: [] },
@@ -26,6 +35,53 @@ const fromLines = (value) =>
     .split("\n")
     .map((line) => line.trim())
     .filter(Boolean);
+
+const CODING_PLATFORMS = [
+  { key: "leetcode", label: "LeetCode" },
+  { key: "codechef", label: "CodeChef" },
+  { key: "codeforces", label: "Codeforces" },
+  { key: "github", label: "GitHub" },
+];
+
+const buildProfileUrl = (key, handle) => {
+  switch (key) {
+    case "leetcode":
+      return `https://leetcode.com/u/${handle}/`;
+    case "codechef":
+      return `https://www.codechef.com/users/${handle}`;
+    case "codeforces":
+      return `https://codeforces.com/profile/${handle}`;
+    case "github":
+      return `https://github.com/${handle}`;
+    default:
+      return "";
+  }
+};
+
+const getHandleFromProfileUrl = (key, value) => {
+  const raw = String(value || "").trim();
+  if (!raw) return "";
+
+  try {
+    const url = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
+    const parts = url.pathname.split("/").filter(Boolean);
+    if (!parts.length) return "";
+
+    if (key === "leetcode" && parts.includes("u")) {
+      return parts[parts.indexOf("u") + 1] || "";
+    }
+    if (key === "codechef" && parts.includes("users")) {
+      return parts[parts.indexOf("users") + 1] || "";
+    }
+    if (key === "codeforces" && parts.includes("profile")) {
+      return parts[parts.indexOf("profile") + 1] || "";
+    }
+
+    return parts[parts.length - 1] || "";
+  } catch {
+    return "";
+  }
+};
 
 const updateListItem = (list, index, changes) =>
   list.map((item, idx) => (idx === index ? { ...item, ...changes } : item));
@@ -46,6 +102,7 @@ function Admin() {
   const [message, setMessage] = useState(null);
   const [error, setError] = useState(null);
   const [resumeStatus, setResumeStatus] = useState(null);
+  const [coverStatus, setCoverStatus] = useState(null);
   const [isUploading, setIsUploading] = useState(false);
 
   const [user, setUser] = useState(() => {
@@ -54,7 +111,7 @@ function Admin() {
   });
   const [credentials, setCredentials] = useState({ username: "", password: "" });
 
-  const loadPortfolio = async () => {
+  const loadPortfolio = useCallback(async () => {
     try {
       setIsLoading(true);
       setError(null);
@@ -65,19 +122,31 @@ function Admin() {
       const payload = await response.json();
       const data = payload?.data || payload;
       setPortfolioId(payload?._id || payload?.id || data?._id || data?.id || null);
-      setDraft(data);
+      const base = emptyPortfolio();
+      setDraft({
+        ...base,
+        ...data,
+        codingProfiles: {
+          ...base.codingProfiles,
+          ...(data?.codingProfiles || {}),
+        },
+        skills: {
+          ...base.skills,
+          ...(data?.skills || {}),
+        },
+      });
     } catch (loadError) {
       console.error(loadError);
       setError("Failed to load portfolio data.");
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [apiBase]);
 
   useEffect(() => {
     if (!user) return;
     loadPortfolio();
-  }, [user]);
+  }, [user, loadPortfolio]);
 
   const handleLogin = async (event) => {
     event.preventDefault();
@@ -213,6 +282,48 @@ function Admin() {
     }
   };
 
+  const handleProjectCoverUpload = async (index, file) => {
+    if (!file) return;
+    setError(null);
+    setCoverStatus({ index, message: "Uploading cover image..." });
+
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const response = await fetch(`${apiBase}/images`, {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const payload = await response.json().catch(() => ({}));
+        throw new Error(payload.message || "Cover image upload failed.");
+      }
+
+      const payload = await response.json();
+      const origin = new URL(apiBase, window.location.origin).origin;
+      const imageUrl = /^https?:\/\//i.test(payload.url || "")
+        ? payload.url
+        : `${origin}${payload.url || ""}`;
+
+      setDraft((prev) => ({
+        ...prev,
+        projects: {
+          ...prev.projects,
+          items: updateListItem(prev.projects.items, index, { imageUrl }),
+        },
+      }));
+      setCoverStatus({
+        index,
+        message: "Cover image uploaded. Click Save Changes to publish.",
+      });
+    } catch (uploadError) {
+      console.error(uploadError);
+      setCoverStatus({ index, message: uploadError.message });
+    }
+  };
+
   if (!user) {
     return (
       <div className="admin-page">
@@ -319,6 +430,86 @@ function Admin() {
             />
           </label>
         </div>
+      </section>
+
+      <section className="admin-section">
+        <h2>Coding Profiles</h2>
+        <p>
+          Usernames are stored with the portfolio and drive the live ratings in
+          the hero. Leave a field empty to omit that platform.
+        </p>
+        {CODING_PLATFORMS.map(({ key, label }) => {
+          const profile = draft.codingProfiles?.[key] || {
+            handle: "",
+            url: "",
+          };
+
+          const updateProfile = (changes) =>
+            setDraft((prev) => {
+              const current = prev.codingProfiles?.[key] || {
+                handle: "",
+                url: "",
+              };
+              let next = { ...current, ...changes };
+
+              if (Object.prototype.hasOwnProperty.call(changes, "handle")) {
+                const handle = String(changes.handle || "")
+                  .trim()
+                  .replace(/^@/, "");
+                next = {
+                  ...next,
+                  handle,
+                  url: handle ? buildProfileUrl(key, handle) : "",
+                };
+              } else if (Object.prototype.hasOwnProperty.call(changes, "url")) {
+                const url = String(changes.url || "").trim();
+                const handle = getHandleFromProfileUrl(key, url);
+                next = {
+                  ...next,
+                  url,
+                  ...(handle ? { handle } : {}),
+                };
+              }
+
+              return {
+                ...prev,
+                codingProfiles: {
+                  ...(prev.codingProfiles || {}),
+                  [key]: next,
+                },
+              };
+            });
+
+          return (
+            <div className="admin-subsection" key={key}>
+              <h3>{label}</h3>
+              <div className="admin-grid">
+                <label>
+                  Username
+                  <input
+                    type="text"
+                    placeholder="handle"
+                    value={profile.handle || ""}
+                    onChange={(event) =>
+                      updateProfile({ handle: event.target.value })
+                    }
+                  />
+                </label>
+                <label>
+                  Profile URL
+                  <input
+                    type="text"
+                    placeholder="https://"
+                    value={profile.url || ""}
+                    onChange={(event) =>
+                      updateProfile({ url: event.target.value })
+                    }
+                  />
+                </label>
+              </div>
+            </div>
+          );
+        })}
       </section>
 
       <section className="admin-section">
@@ -734,7 +925,41 @@ function Admin() {
               }
             />
           </label>
+          <label>
+            Subtitle
+            <input
+              type="text"
+              value={draft.skills.subtitle || ""}
+              onChange={(event) =>
+                setDraft((prev) => ({
+                  ...prev,
+                  skills: { ...prev.skills, subtitle: event.target.value },
+                }))
+              }
+            />
+          </label>
         </div>
+        <label>
+          Hero ticker (one tool per line)
+          <textarea
+            rows={5}
+            value={(draft.skills.techStack || [])
+              .map((item) => (typeof item === "string" ? item : item?.label))
+              .filter(Boolean)
+              .join("\n")}
+            onChange={(event) => {
+              const techStack = event.target.value
+                .split("\n")
+                .map((line) => line.trim())
+                .filter(Boolean);
+
+              setDraft((prev) => ({
+                ...prev,
+                skills: { ...prev.skills, techStack },
+              }));
+            }}
+          />
+        </label>
         {draft.skills.categories.map((category, index) => (
           <div key={`skill-${index}`} className="admin-card-block">
             <div className="admin-grid">
@@ -905,6 +1130,78 @@ function Admin() {
                 />
               </label>
             </div>
+            <div className="admin-subsection">
+              <h3>Cover Image</h3>
+              {project.imageUrl ? (
+                <div className="admin-image-preview">
+                  <img
+                    src={project.imageUrl}
+                    alt={`${project.title || "Project"} cover preview`}
+                  />
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={() =>
+                      setDraft((prev) => ({
+                        ...prev,
+                        projects: {
+                          ...prev.projects,
+                          items: updateListItem(prev.projects.items, index, {
+                            imageUrl: "",
+                          }),
+                        },
+                      }))
+                    }
+                  >
+                    Remove Image
+                  </button>
+                </div>
+              ) : null}
+              <div className="admin-row admin-row--upload">
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
+                  onChange={(event) => {
+                    handleProjectCoverUpload(index, event.target.files?.[0]);
+                    event.target.value = "";
+                  }}
+                />
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={(event) =>
+                    event.currentTarget
+                      .closest(".admin-row--upload")
+                      ?.querySelector('input[type="file"]')
+                      ?.click()
+                  }
+                >
+                  Upload Cover
+                </button>
+              </div>
+              {coverStatus?.index === index ? (
+                <div className="admin-alert">{coverStatus.message}</div>
+              ) : null}
+              <label>
+                Cover Image URL
+                <input
+                  type="text"
+                  placeholder="https://"
+                  value={project.imageUrl || ""}
+                  onChange={(event) =>
+                    setDraft((prev) => ({
+                      ...prev,
+                      projects: {
+                        ...prev.projects,
+                        items: updateListItem(prev.projects.items, index, {
+                          imageUrl: event.target.value,
+                        }),
+                      },
+                    }))
+                  }
+                />
+              </label>
+            </div>
             <label>
               Description (one per line)
               <textarea
@@ -972,6 +1269,7 @@ function Admin() {
                     title: "",
                     status: "",
                     githubUrl: "",
+                    imageUrl: "",
                     description: [],
                     tags: [],
                   },
