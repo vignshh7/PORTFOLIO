@@ -1,18 +1,37 @@
 export const portfolioData = {
   site: {
     logoText: "vignesh",
-    title: "Vignesh Venkatesan - Data Science & ML Engineer",
+    title: "Vignesh Venkatesan - Software Engineer",
   },
   navLinks: [
     { id: "about", label: "about" },
+    { id: "skills", label: "skills" },
     { id: "projects", label: "projects" },
     { id: "experience", label: "experience" },
     { id: "achievements", label: "achievements" },
     { id: "contact", label: "contact" },
   ],
+  codingProfiles: {
+    leetcode: {
+      handle: "vickss",
+      url: "https://leetcode.com/u/vickss/",
+    },
+    codechef: {
+      handle: "vignshh",
+      url: "https://www.codechef.com/users/vignshh",
+    },
+    codeforces: {
+      handle: "vignshhh",
+      url: "https://codeforces.com/profile/vignshhh",
+    },
+    github: {
+      handle: "vignshh7",
+      url: "https://github.com/vignshh7",
+    },
+  },
   hero: {
     name: "Vignesh Venkatesan",
-    subtitle: "Data Science & ML Engineer",
+    subtitle: "Software Engineer",
     rotatingSubtitles: [
       "Full Stack Developer",
       "Data Analyst",
@@ -56,9 +75,25 @@ export const portfolioData = {
   },
   skills: {
     title: "Technical Skills",
+    subtitle:
+      "A working toolkit across languages, full-stack engineering, data science, machine learning, and the platforms I build with.",
+    techStack: [
+      "Java",
+      "Python",
+      "C++",
+      "JavaScript",
+      "Angular",
+      "React",
+      "Spring Boot",
+      "SQL",
+      "TensorFlow",
+      "PyTorch",
+      "OpenCV",
+      "Git",
+    ],
     categories: [
       {
-        label: "Languages",
+        label: "Programming Languages",
         items: [
           {
             label: "Python",
@@ -75,6 +110,43 @@ export const portfolioData = {
           {
             label: "C",
             icon: "https://cdn.jsdelivr.net/npm/devicon@2.15.1/icons/c/c-original.svg",
+          },
+          {
+            label: "JavaScript",
+            icon: "https://cdn.jsdelivr.net/npm/devicon@2.15.1/icons/javascript/javascript-original.svg",
+          },
+          {
+            label: "TypeScript",
+            icon: "https://cdn.jsdelivr.net/npm/devicon@2.15.1/icons/typescript/typescript-original.svg",
+          },
+        ],
+      },
+      {
+        label: "Frontend & Backend",
+        items: [
+          {
+            label: "React",
+            icon: "https://cdn.jsdelivr.net/npm/devicon@2.15.1/icons/react/react-original.svg",
+          },
+          {
+            label: "Angular",
+            icon: "https://cdn.jsdelivr.net/npm/devicon@2.15.1/icons/angularjs/angularjs-original.svg",
+          },
+          {
+            label: "Spring Boot",
+            icon: "https://cdn.jsdelivr.net/npm/devicon@2.15.1/icons/spring/spring-original.svg",
+          },
+          {
+            label: "Node.js",
+            icon: "https://cdn.jsdelivr.net/npm/devicon@2.15.1/icons/nodejs/nodejs-original.svg",
+          },
+          {
+            label: "HTML5",
+            icon: "https://cdn.jsdelivr.net/npm/devicon@2.15.1/icons/html5/html5-original.svg",
+          },
+          {
+            label: "CSS3",
+            icon: "https://cdn.jsdelivr.net/npm/devicon@2.15.1/icons/css3/css3-original.svg",
           },
         ],
       },
@@ -93,10 +165,14 @@ export const portfolioData = {
             label: "Jupyter",
             icon: "https://cdn.jsdelivr.net/npm/devicon@2.15.1/icons/jupyter/jupyter-original.svg",
           },
+          {
+            label: "SQL",
+            icon: "https://cdn.jsdelivr.net/npm/devicon@2.15.1/icons/mysql/mysql-original.svg",
+          },
         ],
       },
       {
-        label: "Machine Learning",
+        label: "Machine Learning & AI",
         items: [
           {
             label: "TensorFlow",
@@ -107,8 +183,49 @@ export const portfolioData = {
             icon: "https://cdn.jsdelivr.net/npm/devicon@2.15.1/icons/pytorch/pytorch-original.svg",
           },
           {
-            label: "Computer Vision",
+            label: "OpenCV",
             icon: "https://cdn.jsdelivr.net/npm/devicon@2.15.1/icons/opencv/opencv-original.svg",
+          },
+          {
+            label: "scikit-learn",
+            icon: "https://cdn.simpleicons.org/scikitlearn",
+          },
+          {
+            label: "Keras",
+            icon: "https://cdn.simpleicons.org/keras",
+          },
+        ],
+      },
+      {
+        label: "Tools & Platforms",
+        items: [
+          {
+            label: "Git",
+            icon: "https://cdn.jsdelivr.net/npm/devicon@2.15.1/icons/git/git-original.svg",
+          },
+          {
+            label: "GitHub",
+            icon: "https://cdn.jsdelivr.net/npm/devicon@2.15.1/icons/github/github-original.svg",
+          },
+          {
+            label: "Docker",
+            icon: "https://cdn.jsdelivr.net/npm/devicon@2.15.1/icons/docker/docker-original.svg",
+          },
+          {
+            label: "Linux",
+            icon: "https://cdn.jsdelivr.net/npm/devicon@2.15.1/icons/linux/linux-original.svg",
+          },
+          {
+            label: "VS Code",
+            icon: "https://cdn.jsdelivr.net/npm/devicon@2.15.1/icons/vscode/vscode-original.svg",
+          },
+          {
+            label: "Postman",
+            icon: "https://cdn.simpleicons.org/postman",
+          },
+          {
+            label: "Vercel",
+            icon: "https://cdn.simpleicons.org/vercel",
           },
         ],
       },
@@ -122,6 +239,7 @@ export const portfolioData = {
         title: "Advanced Billing Management System",
         status: "Website",
         githubUrl: "https://github.com/vignshh7/BillingSystem",
+        imageUrl: "",
         description: [
           "Developed a comprehensive billing system with dynamic product management and inventory tracking",
           "Implemented real-time stock monitoring, quantity adjustments, and automated sales analytics",
@@ -139,6 +257,7 @@ export const portfolioData = {
         title: "Diabetes Detection using Iris Images",
         status: "Research",
         githubUrl: "https://github.com/vignshh7/Iris-Diabetes-Detection",
+        imageUrl: "",
         description: [
           "Conducting novel research to detect diabetic retinopathy through non-invasive iris image analysis.",
           "Developing a deep learning model to identify biomarkers in iris patterns, aiming to provide an early and accessible screening method.",
@@ -159,7 +278,7 @@ export const portfolioData = {
       {
         role: "Research Intern (Data Science Focus)",
         company: "Dr. Agarwal's Eye Hospital",
-        period: "May 2025 - Present",
+        period: "July 2025 - Present",
         bullets: [
           "Developing computer vision models for medical image analysis",
           "Implementing deep learning pipelines for early disease detection",
@@ -221,12 +340,6 @@ export const portfolioData = {
         label: "LeetCode",
         href: "https://leetcode.com/u/vignshh",
         iconClass: "fas fa-code",
-      },
-      {
-        label: "Chennai",
-        iconClass: "fas fa-map-marker-alt",
-        type: "location",
-        value: "Chennai, India",
       },
     ],
   },
