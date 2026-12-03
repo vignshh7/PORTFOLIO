@@ -1060,7 +1060,7 @@
 }
 
 .project-card--featured .project-card__visual {
-  min-height: 430px;
+  min-height: 340px;
   border-right: 1px solid var(--line);
   border-bottom: 0;
 }
